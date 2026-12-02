@@ -1,0 +1,12 @@
+{
+  "name": "msil-password-reset-portal",
+  "version": "1.0.0",
+  "description": "Web portal with automatic token management for MSIL Backoffice password reset",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

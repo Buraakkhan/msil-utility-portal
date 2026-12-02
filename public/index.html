@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSIL Backoffice — Reset &amp; Onboard Portal</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">M</div>
+        <div>
+          <h1>MSIL Backoffice Portal</h1>
+          <p class="subtitle">Password Reset &amp; Dealer Agent Onboarding</p>
+        </div>
+      </div>
+
+      <div class="token-group">
+        <div class="token-widget" id="resetTokenWidget">
+          <div class="token-indicator">
+            <span class="dot" id="resetTokenDot"></span>
+            <div class="token-meta">
+              <span class="token-label" id="resetTokenLabel">Reset Token: Checking...</span>
+              <span class="token-sub" id="resetTokenSub">Auto-generates on use</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshResetTokenBtn">
+            Refresh
+          </button>
+        </div>
+
+        <div class="token-widget hidden" id="onboardTokenWidget">
+          <div class="token-indicator">
+            <span class="dot" id="onboardTokenDot"></span>
+            <div class="token-meta">
+              <span class="token-label" id="onboardTokenLabel">Onboard Token: Checking...</span>
+              <span class="token-sub" id="onboardTokenSub">Auto-generates on use</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshOnboardTokenBtn">
+            Refresh
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Main Menu">
+        <div class="menu-title">Utilities Menu</div>
+        <nav class="menu-list">
+          <button type="button" class="menu-item active" data-view="reset">
+            <span class="menu-icon">🔑</span>
+            <span>
+              <strong>Reset Password</strong>
+              <small>Set temporary password</small>
+            </span>
+          </button>
+          <button type="button" class="menu-item" data-view="onboard">
+            <span class="menu-icon">👤</span>
+            <span>
+              <strong>Onboard User</strong>
+              <small>Register via MSPIN / CSV</small>
+            </span>
+          </button>
+          <button type="button" class="menu-item" data-view="employee">
+            <span class="menu-icon">🔍</span>
+            <span>
+              <strong>Employee Lookup</strong>
+              <small>MSPIN employee details</small>
+            </span>
+          </button>
+          <button type="button" class="menu-item" data-view="myapp">
+            <span class="menu-icon">📱</span>
+            <span>
+              <strong>MyApp Login Check</strong>
+              <small>Verify MyApp login status</small>
+            </span>
+          </button>
+          <button type="button" class="menu-item" data-view="history">
+            <span class="menu-icon">📋</span>
+            <span>
+              <strong>Recent Activity</strong>
+              <small>Resets &amp; onboard logs</small>
+            </span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="content-area">
+        <!-- View 1: Reset Password -->
+        <section class="card view-panel" id="view-reset">
+          <div class="card-header">
+            <span class="pill-tag pill-blue">Reset Password</span>
+            <h2>Reset User Password</h2>
+            <p>Enter MSPIN to set a temporary password. Token auto-manages in background.</p>
+          </div>
+
+          <form id="resetForm" novalidate>
+            <div class="field">
+              <label for="resetUsernameInput">MSPIN / Username</label>
+              <input
+                type="text"
+                id="resetUsernameInput"
+                placeholder="e.g. 1528302"
+                autocomplete="off"
+                autofocus
+                required
+              />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="tempPasswordInput">Temporary Password</label>
+                <button type="button" class="link-btn" id="resetDefaultPwdBtn">Use default</button>
+              </div>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="tempPasswordInput"
+                  value="WelcomeTemp@1234"
+                  autocomplete="off"
+                  required
+                />
+                <button type="button" class="toggle-pwd-btn" id="togglePwdBtn">Show</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="resetSubmitBtn">
+              <span class="btn-text">Reset Password</span>
+            </button>
+          </form>
+
+          <div id="resetResultBox" class="result-box hidden" role="status" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <div class="result-title" id="resetResultTitle"></div>
+                <div class="result-message" id="resetResultMessage"></div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="copyCredsBtn">
+                Copy Credentials
+              </button>
+            </div>
+            <details class="raw-details" id="resetRawDetails">
+              <summary>API Response Details</summary>
+              <pre id="resetRawResponse"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- View 2: Onboard User -->
+        <section class="card view-panel hidden" id="view-onboard">
+          <div class="card-header">
+            <span class="pill-tag pill-green">Dealer Agent Onboard</span>
+            <h2>Onboard Dealer Agent (CSV)</h2>
+            <p>Enter MSPIN(s) or upload a CSV file to register missing users in Backoffice.</p>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab active" id="tabMspin">Enter MSPIN(s)</button>
+            <button type="button" class="tab" id="tabCsv">Upload CSV File</button>
+          </div>
+
+          <form id="onboardForm" novalidate>
+            <div id="mspinModePanel">
+              <div class="field">
+                <div class="label-row">
+                  <label for="onboardMspinInput">MSPIN(s)</label>
+                  <span class="hint" id="mspinCountBadge">0 MSPINs</span>
+                </div>
+                <textarea
+                  id="onboardMspinInput"
+                  rows="3"
+                  placeholder="One or multiple MSPINs (comma, space, or new line)&#10;e.g. 1521856"
+                ></textarea>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="appNameInput">ApplicationName</label>
+                  <input type="text" id="appNameInput" value="post-sales-followup" required />
+                </div>
+                <div class="field">
+                  <label for="authGroupInput">AuthGroup</label>
+                  <input type="text" id="authGroupInput" value="PSSF-NRM-QCE" required />
+                </div>
+                <div class="field">
+                  <label for="dealerTypeInput">DEALERTYPE:ATTR</label>
+                  <input type="text" id="dealerTypeInput" value="S" required />
+                </div>
+              </div>
+
+              <div class="csv-preview-box">
+                <div class="label-row">
+                  <span class="preview-title">CSV Preview (Access_CXMS.csv)</span>
+                  <div class="inline-actions">
+                    <button type="button" class="link-btn" id="resetOnboardDefaultsBtn">Reset defaults</button>
+                    <button type="button" class="link-btn" id="downloadCsvBtn">Download CSV</button>
+                  </div>
+                </div>
+                <pre id="csvPreview"></pre>
+              </div>
+            </div>
+
+            <div id="csvModePanel" class="hidden">
+              <div class="field">
+                <label for="csvFileInput">Select CSV File</label>
+                <div class="dropzone" id="dropzone">
+                  <input type="file" id="csvFileInput" accept=".csv,text/csv" />
+                  <div class="dropzone-text">
+                    <strong>Click to choose</strong> or drag &amp; drop your <code>Access_CXMS.csv</code> here
+                  </div>
+                </div>
+              </div>
+
+              <div class="csv-preview-box hidden" id="uploadedPreviewBox">
+                <div class="label-row">
+                  <span class="preview-title" id="uploadedFileName">File Preview</span>
+                  <button type="button" class="link-btn" id="clearFileBtn">Remove</button>
+                </div>
+                <pre id="uploadedCsvPreview"></pre>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="onboardSubmitBtn">
+              <span class="btn-text">Onboard User(s)</span>
+            </button>
+          </form>
+
+          <div id="onboardResultBox" class="result-box hidden" role="status" aria-live="polite">
+            <div class="result-title" id="onboardResultTitle"></div>
+            <div class="result-message" id="onboardResultMessage"></div>
+            <details class="raw-details" id="onboardRawDetails">
+              <summary>API Response Details</summary>
+              <pre id="onboardRawResponse"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- View 3: Employee Lookup -->
+        <section class="card view-panel hidden" id="view-employee">
+          <div class="card-header">
+            <span class="pill-tag pill-purple">Employee Lookup</span>
+            <h2>Employee Details by MSPIN</h2>
+            <p>Search any MSPIN to view employee, contact, and dealer details (no token required).</p>
+          </div>
+
+          <form id="employeeForm" class="search-row" novalidate>
+            <input
+              type="text"
+              id="empMspinInput"
+              placeholder="Enter MSPIN e.g. 1521856"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="empSubmitBtn">
+              <span class="btn-text">Search</span>
+            </button>
+          </form>
+
+          <div id="empErrorBox" class="result-box error hidden" role="status" aria-live="polite">
+            <div class="result-title" id="empErrorTitle"></div>
+            <div class="result-message" id="empErrorMessage"></div>
+            <details class="raw-details" id="empErrorDetails">
+              <summary>API Response Details</summary>
+              <pre id="empErrorRaw"></pre>
+            </details>
+          </div>
+
+          <div id="empProfile" class="emp-profile hidden">
+            <div class="emp-hero">
+              <div>
+                <div class="emp-name" id="empName">-</div>
+                <div class="emp-role" id="empRole">-</div>
+              </div>
+              <div class="emp-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="empCopyBtn">Copy Details</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="empGoResetBtn">Reset Password →</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="empGoOnboardBtn">Onboard →</button>
+              </div>
+            </div>
+
+            <div class="emp-sections">
+              <div class="emp-section">
+                <h3>Employee &amp; Contact</h3>
+                <div class="kv-grid" id="empContactGrid"></div>
+              </div>
+              <div class="emp-section">
+                <h3>Dealer &amp; Location</h3>
+                <div class="kv-grid" id="empDealerGrid"></div>
+              </div>
+            </div>
+
+            <details class="raw-details">
+              <summary>Raw JSON Response</summary>
+              <pre id="empRawResponse"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- View 4: MyApp Login Check -->
+        <section class="card view-panel hidden" id="view-myapp">
+          <div class="card-header">
+            <span class="pill-tag pill-amber">MyApp Login Check</span>
+            <h2>Check MyApp Login Status</h2>
+            <p>Enter an MSPIN to check whether the user is logged into MyApp (no token required).</p>
+          </div>
+
+          <form id="myAppForm" class="search-row" novalidate>
+            <input
+              type="text"
+              id="myAppMspinInput"
+              placeholder="Enter MSPIN e.g. 535274"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="myAppSubmitBtn">
+              <span class="btn-text">Check Status</span>
+            </button>
+          </form>
+
+          <div id="myAppResultBox" class="result-box hidden" role="status" aria-live="polite">
+            <div class="result-title" id="myAppResultTitle"></div>
+            <div class="result-message" id="myAppResultMessage"></div>
+            <details class="raw-details" id="myAppRawDetails">
+              <summary>API Response Details</summary>
+              <pre id="myAppRawResponse"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- View 5: Recent Activity -->
+        <section class="card view-panel hidden" id="view-history">
+          <div class="card-header row-between">
+            <div>
+              <h2>Recent Activity</h2>
+              <p>Shared log across all users on this portal (Reset, Onboard &amp; MyApp)</p>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="link-btn" id="refreshHistoryBtn">Refresh</button>
+              <button type="button" class="link-btn" id="clearHistoryBtn">Clear</button>
+            </div>
+          </div>
+
+          <div id="historyEmpty" class="empty-state">
+            No activity yet on this portal.
+          </div>
+
+          <div class="table-wrap hidden" id="historyTableWrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>By</th>
+                  <th>Action</th>
+                  <th>MSPIN(s)</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
